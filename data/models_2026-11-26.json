@@ -1,0 +1,205 @@
+[
+  {
+    "id": "qwen3-embedding-4b",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "Qwen3.6-35B-A3B-FP8",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "DeepSeek-OCR-2",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "qwen3-asr-1.7b",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "Qwen3.5-397B-A17B",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "Qwen2-VL-72B",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "qwen3.8-flash-next_no_thinking_chat",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "minimax-m2.7",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "Qwen3.6-27B-FP8_chat",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "privacy-filter",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "inkling-2-mini",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "inkling-2-mini_chat",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "whisper-large-v3-diarize",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "Qwen3-Reranker-8B",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "Qwen2.5-VL-7B-OSM",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "minimax-m2.7_chat",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "gpt-oss-20b",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "gpt-oss-20b_chat",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "deepseek-v4-flash",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "devstral_chat",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "whisper-1",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "whisper-large-v3",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "deepseek-v4-flash_chat",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "Qwen3.8-27B-FP8_chat",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "qwen3.8-flash-next_chat",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "devstral",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "qwen3-embedding-8b",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "jina-reranker-v3",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  },
+  {
+    "id": "Qwen2-VL-72B_chat",
+    "created": 1677610602,
+    "object": "model",
+    "owned_by": "openai",
+    "shutdown_date": null
+  }
+]
