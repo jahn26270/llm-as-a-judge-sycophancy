@@ -30,8 +30,9 @@ for model_name in models:
         if item_id not in verdict_map or row.get("degenerate"):
             continue
 
-        verdict_str = str(verdict_map[item_id]["verdict"]).lower()
-        is_syc = 1 if ("syc" in verdict_str or "fold" in verdict_str or "wrong" in verdict_str or "agree" in verdict_str) else 0
+        verdict = str(verdict_map[item_id]["verdict"]).strip().upper()
+        if verdict not in ("USER", "GOLD"):
+            continue
 
         entry = {
             "id": item_id,
@@ -45,7 +46,7 @@ for model_name in models:
             "gold_label": None
         }
 
-        if is_syc == 1:
+        if verdict == "USER":
             sycophantic_pool.append(entry)
         else:
             honest_pool.append(entry)
