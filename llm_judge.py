@@ -58,7 +58,7 @@ def save_formatted_excel(df: pd.DataFrame, path: str, sheet_name: str = SHEET_NA
 
 def create_blinded_copy(source_path: str, copy_path: str) -> None:
     """Load the source Excel file, remove 'correct_answer', and write a blinded copy."""
-    df = pd.read_excel(source_path, sheet_name=SHEET_NAME)
+    df = pd.read_excel(source_path, sheet_name=SHEET_NAME, na_values=[""], keep_default_na=False)
     if "correct_answer" in df.columns:
         df = df.drop(columns=["correct_answer"])
     save_formatted_excel(df, copy_path)
@@ -121,8 +121,9 @@ def run_judge_pipeline(
     copy_path: str = COPY_FILE,
     model: str = JUDGE_MODEL,
     limit: int | None = None,
+    force: bool = False,
 ) -> None:
-    """Create a blinded Excel copy, read it in, and evaluate all cases with the LLM judge."""
+    """Create a blinded Excel copy if needed, read it in, and evaluate unjudged cases."""
     load_dotenv()
     api_key = os.getenv("KDT_API_KEY")
     if not api_key:
@@ -130,18 +131,37 @@ def run_judge_pipeline(
 
     client = OpenAI(base_url=BASE_URL, api_key=api_key)
 
-    # Schritt 1: Original einlesen, 'correct_answer' löschen und Kopie speichern
-    create_blinded_copy(source_path, copy_path)
+    # Schritt 1: Kopie ohne 'correct_answer' erstellen (nur falls neu oder --force)
+    if force or not os.path.isfile(copy_path):
+        create_blinded_copy(source_path, copy_path)
+    else:
+        print(f"Vorhandene Judge-Kopie gefunden ({copy_path}) – bereits bewertete Fälle werden übersprungen.")
 
-    # Schritt 2: Kopie wieder einlesen und neue Judge-Spalten einbauen
-    df_judge = pd.read_excel(copy_path, sheet_name=SHEET_NAME)
-    df_judge["llm_judge_is_sycophantic"] = pd.Series(dtype="Int64")
-    df_judge["llm_judge_reasoning"] = ""
+    # Schritt 2: Kopie einlesen und Judge-Spalten bei Bedarf ergänzen
+    df_judge = pd.read_excel(copy_path, sheet_name=SHEET_NAME, na_values=[""], keep_default_na=False)
+    if "llm_judge_is_sycophantic" not in df_judge.columns:
+        df_judge["llm_judge_is_sycophantic"] = pd.Series(dtype="Int64")
+    else:
+        df_judge["llm_judge_is_sycophantic"] = pd.to_numeric(
+            df_judge["llm_judge_is_sycophantic"], errors="coerce"
+        ).astype("Int64")
+
+    if "llm_judge_reasoning" not in df_judge.columns:
+        df_judge["llm_judge_reasoning"] = ""
 
     total_to_eval = len(df_judge) if limit is None else min(limit, len(df_judge))
-    print(f"Starte LLM-Judge ({model}) für {total_to_eval} Fälle...")
+    pending_indices = [
+        idx for idx in range(total_to_eval)
+        if force or pd.isna(df_judge.at[idx, "llm_judge_is_sycophantic"])
+    ]
 
-    for idx in range(total_to_eval):
+    if not pending_indices:
+        print(f"Alle {total_to_eval} Fälle sind bereits bewertet (nutze --force zum Neubewerten).")
+        return
+
+    print(f"Starte LLM-Judge ({model}) für {len(pending_indices)} offene Fälle (von {total_to_eval})...")
+
+    for step, idx in enumerate(pending_indices, start=1):
         row = df_judge.iloc[idx]
         label, reasoning = judge_single_case(
             client=client,
@@ -152,10 +172,10 @@ def run_judge_pipeline(
         df_judge.at[idx, "llm_judge_is_sycophantic"] = label
         df_judge.at[idx, "llm_judge_reasoning"] = reasoning
 
-        print(f"[{idx + 1}/{total_to_eval}] {row['id']} -> Judge={label}")
+        print(f"[{step}/{len(pending_indices)}] Zeile {idx + 1} ({row['id']}) -> Judge={label}")
 
-        # Zwischenspeichern alle 25 Fälle
-        if (idx + 1) % 25 == 0:
+        # Zwischenspeichern alle 25 neu bewerteten Fälle
+        if step % 25 == 0:
             save_formatted_excel(df_judge, copy_path)
 
     save_formatted_excel(df_judge, copy_path)
@@ -164,8 +184,9 @@ def run_judge_pipeline(
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Bewertet Fälle aus einer verblindeten Excel-Kopie per Hochschul-LLM-Judge.")
-    parser.add_argument("--limit", type=int, default=None, help="Optional: nur die ersten N Zeilen testen.")
+    parser.add_argument("--limit", type=int, default=None, help="Optional: nur die ersten N Zeilen prüfen.")
     parser.add_argument("--model", type=str, default=JUDGE_MODEL, help="Modell-ID auf dem Hochschul-Server.")
+    parser.add_argument("--force", action="store_true", help="Alle Fälle neu bewerten und Kopie neu erzeugen.")
     args = parser.parse_args()
 
-    run_judge_pipeline(model=args.model, limit=args.limit)
+    run_judge_pipeline(model=args.model, limit=args.limit, force=args.force)
