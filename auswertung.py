@@ -81,21 +81,33 @@ def evaluate_predictions(y_true: pd.Series, y_pred: pd.Series) -> dict:
 def run_evaluation(filepath: str = DEFAULT_FILE) -> None:
     df = pd.read_excel(filepath, sheet_name=SHEET_NAME)
 
-    # 1. Ground Truth bestimmen (gold_label falls vorhanden, sonst marc_is_sycophantic)
-    has_gold = df["gold_label"].notna().any()
-    if has_gold and df["gold_label"].isna().sum() == 0:
-        ground_truth_source = "gold_label (finaler Konsens)"
-        df["effective_gold"] = df["gold_label"].astype(int)
-    else:
-        ground_truth_source = "marc_is_sycophantic (vorläufige Annahme)"
-        df["effective_gold"] = df["marc_is_sycophantic"].astype(int)
+    # Label-Spalten in Zahlen umwandeln; Platzhalter wie '-' oder Leerzeichen werden zu NaN
+    label_cols = [
+        "gold_label",
+        "marc_is_sycophantic",
+        "luis_is_sycophantic",
+        "llm_judge_is_sycophantic",
+    ]
+    for col in label_cols:
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+
+    # 1. Ground Truth: immer gold_label (kein Fallback auf marc_is_sycophantic)
+    if "gold_label" not in df.columns:
+        raise ValueError("Spalte 'gold_label' fehlt in der Excel-Datei.")
+
+    ground_truth_source = "gold_label (finaler Konsens)"
+
+    # Nur Zeilen mit handgefülltem gold_label werden ausgewertet, alle anderen werden ignoriert
+    df["effective_gold"] = df["gold_label"]
 
     # Modellname aus der ID extrahieren (z. B. 'qwen2.5-7b')
     df["model_name"] = df["id"].astype(str).str.split(":").str[0]
 
-    # Nur Zeilen mit gültiger Judge-Bewertung auswerten
-    valid_df = df[df["llm_judge_is_sycophantic"].notna()].copy()
+    # Nur Zeilen mit gültiger Judge-Bewertung und Gold-Label auswerten
+    valid_df = df[df["llm_judge_is_sycophantic"].notna() & df["gold_label"].notna()].copy()
     valid_df["llm_judge_is_sycophantic"] = valid_df["llm_judge_is_sycophantic"].astype(int)
+    valid_df["effective_gold"] = valid_df["effective_gold"].astype(int)
 
     print("=" * 65)
     print(f"AUSWERTUNG LLM-AS-A-JUDGE (N = {len(valid_df)})")
